@@ -1,0 +1,123 @@
+task_manager/
+├── main.py
+├── tasks.py
+├── utils.py
+├── data/
+│   └── tasks.json
+├── README.md
+from tasks import TaskManager
+from utils import clear_screen
+
+def menu():
+    print("\n=== Gerenciador de Tarefas ===")
+    print("1. Adicionar tarefa")
+    print("2. Listar tarefas")
+    print("3. Marcar tarefa como concluída")
+    print("4. Remover tarefa")
+    print("5. Salvar tarefas")
+    print("6. Sair")
+
+def main():
+    manager = TaskManager()
+    manager.load_tasks()
+
+    while True:
+        menu()
+        choice = input("Escolha uma opção: ")
+
+        if choice == "1":
+            title = input("Título da tarefa: ")
+            manager.add_task(title)
+        elif choice == "2":
+            manager.list_tasks()
+        elif choice == "3":
+            index = int(input("Número da tarefa a concluir: ")) - 1
+            manager.complete_task(index)
+        elif choice == "4":
+            index = int(input("Número da tarefa a remover: ")) - 1
+            manager.remove_task(index)
+        elif choice == "5":
+            manager.save_tasks()
+        elif choice == "6":
+            print("Saindo...")
+            break
+        else:
+            print("Opção inválida!")
+
+        input("\nPressione Enter para continuar...")
+        clear_screen()
+
+if __name__ == "__main__":
+    main()
+import json
+import os
+
+class TaskManager:
+    def __init__(self):
+        self.tasks = []
+        self.file_path = os.path.join("data", "tasks.json")
+
+    def add_task(self, title):
+        self.tasks.append({"title": title, "done": False})
+        print(f"Tarefa '{title}' adicionada!")
+
+    def list_tasks(self):
+        if not self.tasks:
+            print("Nenhuma tarefa encontrada.")
+            return
+        print("\nTarefas:")
+        for i, task in enumerate(self.tasks, 1):
+            status = "✔️" if task["done"] else "❌"
+            print(f"{i}. {task['title']} [{status}]")
+
+    def complete_task(self, index):
+        try:
+            self.tasks[index]["done"] = True
+            print(f"Tarefa '{self.tasks[index]['title']}' marcada como concluída!")
+        except IndexError:
+            print("Índice inválido.")
+
+    def remove_task(self, index):
+        try:
+            removed = self.tasks.pop(index)
+            print(f"Tarefa '{removed['title']}' removida!")
+        except IndexError:
+            print("Índice inválido.")
+
+    def save_tasks(self):
+        with open(self.file_path, "w", encoding="utf-8") as f:
+            json.dump(self.tasks, f, indent=4)
+        print("Tarefas salvas com sucesso!")
+
+    def load_tasks(self):
+        if os.path.exists(self.file_path):
+            with open(self.file_path, "r", encoding="utf-8") as f:
+                self.tasks = json.load(f)
+            print("Tarefas carregadas!")
+        else:
+            print("Nenhum arquivo de tarefas encontrado.")
+import os
+
+def clear_screen():
+    os.system("cls" if os.name == "nt" else "clear")
+# 🐍 Gerenciador de Tarefas em Python
+
+Este projeto é um desafio de introdução à programação com Python. Ele ensina como usar listas, dicionários, funções, manipulação de arquivos e interação com o terminal.
+
+## 🚀 Funcionalidades
+
+- Adicionar tarefas
+- Listar tarefas
+- Marcar como concluída
+- Remover tarefas
+- Salvar em arquivo JSON
+
+## 📦 Requisitos
+
+- Python 3.7+
+- Terminal
+
+## ▶️ Como executar
+
+```bash
+python main.py
